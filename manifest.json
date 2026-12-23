@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "B站最公平抽奖系统",
+  "version": "2.0.0",
+  "permissions": ["downloads", "storage"],
+  "host_permissions": [
+    "https://*.bilibili.com/*",
+    "https://b23.tv/*",
+    "https://*.b23.tv/*",
+    "https://push2his.eastmoney.com/*",
+    "https://web.ifzq.gtimg.cn/*",
+    "https://money.finance.sina.com.cn/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.bilibili.com/*"],
+      "js": ["hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://*.bilibili.com/*"],
+      "js": ["crawl.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
