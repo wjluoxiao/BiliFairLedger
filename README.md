@@ -24,11 +24,13 @@
 
 ### 方式一：双击安装包（Windows 推荐）
 
-下载并双击 `dist/BiliFairLedger-Setup-2.1.0.exe`：
+下载并双击 `dist/BiliFairLedger-Setup-2.1.1.exe`：
 
 - 装到 `%LOCALAPPDATA%\BiliFairLedger`（不需要管理员权限）
+- 安装过程中会列出本机检测到的浏览器（Chrome / Edge / Brave），**可选择用哪个浏览器运行**；选「自动选择」或留空时按 Chrome → Edge → Brave 顺序取第一个可用的
+- 选择结果写入安装目录的 `browser.txt`，之后想换浏览器直接改这个文件即可（留空 = 自动）
 - 创建开始菜单和桌面快捷方式「B站最公平抽奖系统」
-- 双击快捷方式会用**独立配置目录**启动 Chrome/Edge 并自动加载插件（`--load-extension`），效果等同自带插件的专用浏览器
+- 双击快捷方式会用**独立配置目录**启动所选浏览器并自动加载插件（`--load-extension`），效果等同自带插件的专用浏览器
 - 首次使用需在这个独立窗口里登录一次 B 站（登录态会保存，粉丝勋章判定才准确）
 - 卸载：Windows「设置 → 应用」里卸载，或开始菜单里的「卸载 B站最公平抽奖系统」
 
@@ -153,7 +155,7 @@ curl -fsSL https://raw.githubusercontent.com/wjluoxiao/BiliFairLedger/main/scrip
 | `installer/BiliFairLedger.iss` | Inno Setup 安装脚本（生成 .exe 安装包） |
 | `installer/launch.cmd` | 安装后的启动器：定位 Chrome/Edge，用独立配置目录加载扩展 |
 | `installer/build.ps1` | 一键重新构建安装包 |
-| `dist/BiliFairLedger-Setup-2.1.0.exe` | 编译好的安装包 |
+| `dist/BiliFairLedger-Setup-2.1.1.exe` | 编译好的安装包 |
 
 ## 重新构建安装包（开发者）
 

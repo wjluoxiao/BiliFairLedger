@@ -1,5 +1,5 @@
 #define MyAppName "B站最公平抽奖系统"
-#define MyAppVersion "2.1.0"
+#define MyAppVersion "2.1.1"
 #define MyAppPublisher "wjluoxiao"
 #define MyAppURL "https://github.com/wjluoxiao/BiliFairLedger"
 
@@ -56,3 +56,86 @@ Filename: "{app}\launch.cmd"; Description: "立即启动 {#MyAppName}"; Flags: n
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
+[Code]
+var
+  BrowserPage: TInputOptionWizardPage;
+  BrowserPaths: TArrayOfString;
+
+function FirstFile(const A, B, C: String): String;
+begin
+  Result := '';
+  if FileExists(A) then Result := A
+  else if FileExists(B) then Result := B
+  else if FileExists(C) then Result := C;
+end;
+
+function FindChrome(): String;
+begin
+  Result := FirstFile(
+    ExpandConstant('{pf64}\Google\Chrome\Application\chrome.exe'),
+    ExpandConstant('{pf32}\Google\Chrome\Application\chrome.exe'),
+    ExpandConstant('{localappdata}\Google\Chrome\Application\chrome.exe'));
+end;
+
+function FindEdge(): String;
+begin
+  Result := FirstFile(
+    ExpandConstant('{pf32}\Microsoft\Edge\Application\msedge.exe'),
+    ExpandConstant('{pf64}\Microsoft\Edge\Application\msedge.exe'),
+    ExpandConstant('{localappdata}\Microsoft\Edge\Application\msedge.exe'));
+end;
+
+function FindBrave(): String;
+begin
+  Result := FirstFile(
+    ExpandConstant('{pf64}\BraveSoftware\Brave-Browser\Application\brave.exe'),
+    ExpandConstant('{pf32}\BraveSoftware\Brave-Browser\Application\brave.exe'),
+    ExpandConstant('{localappdata}\BraveSoftware\Brave-Browser\Application\brave.exe'));
+end;
+
+procedure AddBrowser(const Name, Path: String);
+var
+  n: Integer;
+begin
+  if Path = '' then exit;
+  n := GetArrayLength(BrowserPaths);
+  SetArrayLength(BrowserPaths, n + 1);
+  BrowserPaths[n] := Path;
+  BrowserPage.Add(Name);
+end;
+
+procedure InitializeWizard();
+begin
+  BrowserPage := CreateInputOptionPage(wpSelectTasks,
+    '选择浏览器',
+    '用哪个浏览器来运行这个插件？',
+    '插件文件统一安装到下面的目录，启动时会用这里选中的浏览器打开一个带插件的独立窗口。' +
+    '选错了也没关系：安装后改目录里的 browser.txt 即可，留空则自动选择。',
+    False, False);
+
+  SetArrayLength(BrowserPaths, 1);
+  BrowserPaths[0] := '';
+  BrowserPage.Add('自动选择（优先 Chrome，其次 Edge / Brave）');
+
+  AddBrowser('Google Chrome', FindChrome());
+  AddBrowser('Microsoft Edge', FindEdge());
+  AddBrowser('Brave Browser', FindBrave());
+
+  BrowserPage.Values[0] := True;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  idx: Integer;
+  path: String;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    idx := BrowserPage.SelectedValueIndex;
+    path := '';
+    if (idx > 0) and (idx < GetArrayLength(BrowserPaths)) then
+      path := BrowserPaths[idx];
+    SaveStringToFile(ExpandConstant('{app}\browser.txt'), path, False);
+  end;
+end;
