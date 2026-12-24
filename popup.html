@@ -215,6 +215,20 @@
     font-variant-numeric: tabular-nums;
   }
   .hoursInput:disabled { opacity: .45; }
+  .textInput {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 8px;
+    color: var(--text);
+    font: inherit;
+  }
+  .textInput::placeholder { color: var(--muted); font-size: 11px; }
+  .textInput:focus { outline: none; border-color: var(--accent); }
+  .textInput:disabled { opacity: .45; }
   .rowText { font-size: 12px; }
   .rowText em { font-style: normal; color: var(--muted); font-size: 11px; margin-left: 6px; }
 
@@ -387,12 +401,29 @@
     </label>
     <div class="switchRow">
       <label class="switch">
+        <input id="keywordOn" type="checkbox" />
+        <span class="track"><span class="thumb"></span></span>
+        <span class="switchText">关键字</span>
+      </label>
+      <input id="keywordInput" class="textInput" type="text" placeholder="多个用空格或 | 分隔" disabled />
+    </div>
+    <div class="switchRow">
+      <label class="switch">
         <input id="limitOn" type="checkbox" />
         <span class="track"><span class="thumb"></span></span>
         <span class="switchText">限时</span>
       </label>
       <input id="limitHours" class="hoursInput" type="number" min="1" step="1" value="24" disabled />
       <span class="rowText">小时内<em>按视频发布时间计算</em></span>
+    </div>
+    <div class="switchRow">
+      <label class="switch">
+        <input id="wordCountOn" type="checkbox" />
+        <span class="track"><span class="thumb"></span></span>
+        <span class="switchText">字数</span>
+      </label>
+      <input id="wordCountMin" class="hoursInput" type="number" min="1" step="1" value="10" disabled />
+      <span class="rowText">字以上<em>过滤无意义短评论</em></span>
     </div>
     <p id="hint" class="hint"></p>
   </section>

@@ -12,7 +12,11 @@ const state = {
   loaded: false,
   dedupe: true,
   limitOn: false,
-  limitHours: 24
+  limitHours: 24,
+  keywordOn: false,
+  keywordText: "",
+  wordCountOn: false,
+  minChars: 10
 };
 
 const el = (id) => document.getElementById(id);
@@ -53,7 +57,9 @@ function recompute() {
   state.ledger = buildNumberedLedger(state.raw, {
     dedupeByMid: state.dedupe,
     since: state.limitOn && state.pubdate ? state.pubdate : null,
-    deadline: limitDeadline()
+    deadline: limitDeadline(),
+    keywords: state.keywordOn ? parseKeywords(state.keywordText) : null,
+    minChars: state.wordCountOn ? state.minChars : null
   });
   state.result = null;
   state.winner = null;
@@ -88,7 +94,7 @@ function renderTable() {
     tbody.innerHTML = "";
     scroller.hidden = true;
     empty.hidden = false;
-    empty.textContent = state.limitOn
+    empty.textContent = state.limitOn || state.keywordOn || state.wordCountOn
       ? "当前条件下没有符合条件的评论"
       : "没有可用评论";
     return;
@@ -163,12 +169,25 @@ function describeAfterLoad() {
   if (!state.raw.length) {
     return "还没抓到评论：先打开评论区并向下滚动加载，再点一次读取";
   }
-  if (state.limitOn) {
-    if (!state.pubdate) return "未获取到视频发布时间，限时过滤无法生效";
-    const deadline = state.pubdate + state.limitHours * 3600;
-    return `限时：仅统计视频发布（${formatClock(state.pubdate)}）后 ${state.limitHours} 小时内的评论，截止 ${formatClock(deadline)}`;
+  const parts = [];
+  if (state.keywordOn) {
+    const keys = parseKeywords(state.keywordText);
+    parts.push(keys.length ? `关键字：仅保留包含「${keys.join("」或「")}」的评论` : "关键字：未填写，不生效");
   }
-  return "";
+  if (state.limitOn) {
+    if (!state.pubdate) {
+      parts.push("限时：未获取到视频发布时间，过滤无法生效");
+    } else {
+      const deadline = state.pubdate + state.limitHours * 3600;
+      parts.push(
+        `限时：仅统计视频发布（${formatClock(state.pubdate)}）后 ${state.limitHours} 小时内的评论，截止 ${formatClock(deadline)}`
+      );
+    }
+  }
+  if (state.wordCountOn) {
+    parts.push(`字数：仅保留不少于 ${state.minChars} 字的评论`);
+  }
+  return parts.join("；");
 }
 
 function setCrawlRunning(on) {
@@ -357,6 +376,35 @@ el("limitHours").oninput = (e) => {
   const hours = Number(e.target.value);
   if (!Number.isFinite(hours) || hours <= 0) return;
   state.limitHours = hours;
+  recompute();
+  setHint(describeAfterLoad());
+};
+
+el("keywordOn").onchange = (e) => {
+  state.keywordOn = e.target.checked;
+  el("keywordInput").disabled = !state.keywordOn;
+  if (state.keywordOn && !el("keywordInput").value) el("keywordInput").focus();
+  recompute();
+  setHint(describeAfterLoad());
+};
+
+el("keywordInput").oninput = (e) => {
+  state.keywordText = e.target.value;
+  recompute();
+  setHint(describeAfterLoad());
+};
+
+el("wordCountOn").onchange = (e) => {
+  state.wordCountOn = e.target.checked;
+  el("wordCountMin").disabled = !state.wordCountOn;
+  recompute();
+  setHint(describeAfterLoad());
+};
+
+el("wordCountMin").oninput = (e) => {
+  const n = Number(e.target.value);
+  if (!Number.isFinite(n) || n <= 0) return;
+  state.minChars = n;
   recompute();
   setHint(describeAfterLoad());
 };

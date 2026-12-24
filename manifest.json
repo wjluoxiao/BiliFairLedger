@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "B站最公平抽奖系统",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "permissions": ["downloads", "storage"],
   "host_permissions": [
     "https://*.bilibili.com/*",

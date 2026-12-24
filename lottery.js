@@ -10,11 +10,35 @@ function formatTimeShort(sec) {
   return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-function buildNumberedLedger(comments, { dedupeByMid = true, padWidth = 3, since = null, deadline = null } = {}) {
-  // 限时过滤放在去重之前：先只保留有效期内的评论，再按 mid 去重（保留最早一条）
+function parseKeywords(text) {
+  return String(text || "")
+    .split(/[\s|,，]+/)
+    .map((k) => k.trim())
+    .filter(Boolean);
+}
+
+function buildNumberedLedger(comments, {
+  dedupeByMid = true,
+  padWidth = 3,
+  since = null,
+  deadline = null,
+  keywords = null,
+  minChars = null
+} = {}) {
+  const keys = Array.isArray(keywords) && keywords.length ? keywords : null;
+
+  // 限时 / 字数 / 关键字过滤都放在去重之前：先只保留符合条件的评论，再按 mid 去重（保留最早一条）
   const inWindow = comments.filter((c) => {
     if (since != null && c.ctime < since) return false;
     if (deadline != null && c.ctime > deadline) return false;
+    if (minChars != null) {
+      const len = Array.from(String(c.content || "")).length;
+      if (len < minChars) return false;
+    }
+    if (keys) {
+      const text = String(c.content || "").toLowerCase();
+      if (!keys.some((k) => text.includes(k.toLowerCase()))) return false;
+    }
     return true;
   });
 
