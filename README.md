@@ -22,7 +22,21 @@
 
 ## 安装
 
-### 方式一：命令行安装（Windows 推荐）
+### 方式一：双击安装包（Windows 推荐）
+
+下载并双击 `dist/BiliFairLedger-Setup-2.1.0.exe`：
+
+- 装到 `%LOCALAPPDATA%\BiliFairLedger`（不需要管理员权限）
+- 创建开始菜单和桌面快捷方式「B站最公平抽奖系统」
+- 双击快捷方式会用**独立配置目录**启动 Chrome/Edge 并自动加载插件（`--load-extension`），效果等同自带插件的专用浏览器
+- 首次使用需在这个独立窗口里登录一次 B 站（登录态会保存，粉丝勋章判定才准确）
+- 卸载：Windows「设置 → 应用」里卸载，或开始菜单里的「卸载 B站最公平抽奖系统」
+
+> 提示：安装包未做代码签名，首次运行时 Windows SmartScreen 可能提示「已保护你的电脑」，点「更多信息 → 仍要运行」即可；部分杀毒软件若误报，可改用下面的命令行 / 手动加载方式。
+>
+> 说明：Chrome 对非商店扩展有限制，安装包无法把插件「静默装进日常 Chrome 配置」。想装进日常浏览器仍需在 `chrome://extensions` 点一次「加载已解压的扩展程序」（见方式三）。
+
+### 方式二：命令行安装（Windows）
 
 ```powershell
 # 已克隆仓库
@@ -41,7 +55,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Launch
 
 加 `-Isolated` 会用独立的浏览器配置目录启动（不影响你日常的 Chrome 配置，适合演示 / 录屏）。
 
-### 方式二：命令行安装（macOS / Linux）
+### 方式三：命令行安装（macOS / Linux）
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/wjluoxiao/BiliFairLedger/main/scripts/install.sh | sh
@@ -49,14 +63,14 @@ curl -fsSL https://raw.githubusercontent.com/wjluoxiao/BiliFairLedger/main/scrip
 
 同样支持直接启动：`sh -c '...install.sh --launch'`。
 
-### 方式三：开发者模式手动加载（免脚本）
+### 方式四：开发者模式手动加载（免脚本）
 
 1. `git clone https://github.com/wjluoxiao/BiliFairLedger.git`（或下载 ZIP 解压）
 2. Chrome 打开 `chrome://extensions`（Edge 为 `edge://extensions`）
 3. 右上角打开「开发者模式」→「加载已解压的扩展程序」→ 选择仓库目录
 4. 修改代码后点扩展卡片上的刷新按钮即可生效
 
-### 方式四：命令行直接启动带扩展的浏览器
+### 方式五：命令行直接启动带扩展的浏览器
 
 ```powershell
 # Chrome
@@ -71,7 +85,7 @@ curl -fsSL https://raw.githubusercontent.com/wjluoxiao/BiliFairLedger/main/scrip
 > 说明：`--load-extension` 只在本次启动生效，重启浏览器后需要再执行一次。
 > 想「永久装好」仍需要在 `chrome://extensions` 里点一次「加载已解压的扩展程序」（这是 Chrome 对非商店扩展的限制）。
 
-### 方式五：打包为 .crx（企业 / 内部分发）
+### 方式六：打包为 .crx（企业 / 内部分发）
 
 ```powershell
 & "C:\Program Files\Google\Chrome\Application\chrome.exe" `
@@ -134,7 +148,23 @@ curl -fsSL https://raw.githubusercontent.com/wjluoxiao/BiliFairLedger/main/scrip
 | `background.js` | service worker：无 B 站标签页时兜底拉取评论 |
 | `lottery.js` | 纯函数：时间格式化、编号清单生成、上证尾号开奖 |
 | `popup.html` / `popup.js` | 界面与交互（弹窗 / 整页 / 悬浮窗自适应） |
+| `icons/` | 扩展图标（16/32/48/128） |
 | `scripts/install.ps1`、`scripts/install.sh` | 命令行安装脚本 |
+| `installer/BiliFairLedger.iss` | Inno Setup 安装脚本（生成 .exe 安装包） |
+| `installer/launch.cmd` | 安装后的启动器：定位 Chrome/Edge，用独立配置目录加载扩展 |
+| `installer/build.ps1` | 一键重新构建安装包 |
+| `dist/BiliFairLedger-Setup-2.1.0.exe` | 编译好的安装包 |
+
+## 重新构建安装包（开发者）
+
+需要 Inno Setup 6：
+
+```powershell
+winget install JRSoftware.InnoSetup
+powershell -ExecutionPolicy Bypass -File .\installer\build.ps1
+```
+
+产物输出到 `dist/BiliFairLedger-Setup-<版本>.exe`。升级版本时同时改 `manifest.json` 的 `version` 与 `installer/BiliFairLedger.iss` 里的 `MyAppVersion`。
 
 ## License
 
